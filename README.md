@@ -12,7 +12,13 @@ Public repository: https://github.com/nbrzhan/blockchain-assignment-2
 - The public repository contains code and local evidence. Full-resolution screenshots and the report travel in the separate submission ZIP. The local test addresses are unrelated to public Sepolia deployments.
 - AI disclosure: OpenAI Codex assisted with Solidity and JavaScript implementation, explanations, formatting and test execution. Verification used Hardhat assertions, Ganache receipts, replay and source compilation. The author must explain the code and verify any public deployment against Sepolia.
 
-## Sepolia deployment and verification
+## Reviewing the completed Sepolia run
+
+Both contracts showed Source Code Verified (Exact Match) on Sepolia Etherscan. Open the two source links on report page 24. The submission ZIP contains logs/Sepolia-evidence.json separately from this public repository. After npm ci, run `node scripts/receipts.js` inside the extracted ZIP. The script checks receipt consistency, the event emitter and arguments, the token mint and all three fees offline. Check the transaction hashes against Etherscan for independent confirmation.
+
+The public counter ends at 2. The local demo also calls add(3) and ends at 5. In the public write, MetaMask used a type 4 transaction to a delegation manager. The wallet interface checks the inner zero-value add(2) payload and the event emitted by the counter. It also supports a direct call. Do not redeploy to demonstrate existing receipts.
+
+## Optional fresh Sepolia deployment and verification
 
 Use a dedicated test account. Never enter a seed or private key in this project. After compilation run `COURSE_ADDRESS=your_public_address npm run sepolia` with a full 42-character address. Visit http://127.0.0.1:41739 in Chrome. The browser signer in sepolia/wallet.js requests only Sepolia chain 11155111. The local server in scripts/deploy.js checks the creation and runtime bytecode first. Each transaction needs explicit confirmation in MetaMask. Keep the same browser and origin to resume. Check existing activity before repeating any transaction.
 
@@ -34,7 +40,9 @@ The command `node scripts/smoke.js` runs an isolated wallet simulation, includin
 | 4. Original token | 13–16 | Blocks 3 and 14–18, ledger and transfer charts on p. 16 |
 | 5. Reading and comparison | 17–18 | OpenZeppelin comparator in blocks 19–24 |
 | 6. Milestone 1 | 19–20 | Scope, architecture, acceptance tests and risks |
-| Verification and sources | 21–22 | Hardhat report, commands and references |
+| Local verification | 21 | Hardhat gas report and local replay |
+| Week 5 defense | 22–24 | Week 3 exercises, assertions, public receipts and verified contracts |
+| References | 25 | Reading and evidence index |
 
 Run `node scripts/check.js` from this directory to verify the saved evidence offline with Node.js alone. It reads the logs without creating transactions. It checks the chart inputs, the copy and alias experiment, the receipt totals and the token history.
 

@@ -41,6 +41,15 @@
  function dataFor(id){
    return id==='w'?{to:records.c.address,data:callData}:{data:builds[names[id]].bytecode};
  }
+ // Read-only receipt check for the single-call envelope used by MetaMask on Sepolia.
+ function matchesCall(tx,expected){
+   if(ethers.getAddress(tx.to)===expected.to && tx.input===expected.data)return true;
+   if(+tx.type!==4 || ethers.getAddress(tx.to)!=='0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3')return false;
+   const manager=new ethers.Interface(['function redeemDelegations(bytes[],bytes32[],bytes[])']);
+   const [contexts,modes,calls]=manager.decodeFunctionData('redeemDelegations',tx.input);
+   return contexts.length===1 && modes.length===1 && modes[0]===ethers.ZeroHash &&
+     calls.length===1 && calls[0]===ethers.concat([expected.to,ethers.ZeroHash,expected.data]);
+ }
  async function inspect(id){
    const name=names[id], hash=hashes[id];
    must(ethers.isHexString(hash,32),'Неверный хеш');
@@ -48,10 +57,10 @@
    if(!r)return false;
    const tx=await rpc('eth_getTransactionByHash',hash);
    const expected=dataFor(id);
-   must(tx && BigInt(tx.value)===0n && ethers.getAddress(tx.from)===account && tx.input===expected.data &&
-    (id==='w'?ethers.getAddress(tx.to)===records.c.address:tx.to===null),'Поля транзакции не совпадают.');
+   must(tx && BigInt(tx.value)===0n && ethers.getAddress(tx.from)===account &&
+    (id==='w'?matchesCall(tx,expected):tx.to===null && tx.input===expected.data),'Поля транзакции не совпадают.');
    must(+r.status===1,'Транзакция отклонена. Проверьте её в Etherscan.');
-   const address=ethers.getAddress(r.contractAddress||tx.to);
+   const address=ethers.getAddress(id==='w'?expected.to:r.contractAddress);
    must(await rpc('eth_getCode',address,'latest')===expectedBytecode(name),'Байткод контракта не совпадает.');
    if(id==='w'){
      const ev=r.logs.find(l=>ethers.getAddress(l.address)===address && l.topics[0]===counter.getEvent('CountChanged').topicHash);
