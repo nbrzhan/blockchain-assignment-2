@@ -1,0 +1,14 @@
+node_modules/
+cache/
+artifacts/
+.DS_Store
+*.log
+.env*
+*.key
+*.pem
+hardhat-gas.txt
+evidence/
+*.pdf
+*.zip
+logs/
+verification/local*
