@@ -15,8 +15,8 @@ async function main(){
     let bad=true;
     const ethereum={isMetaMask:true,on(){},request:async({method,params})=>{
       if(bad&&method==='eth_chainId')return '0x1';
-      // Simulate wallet gas estimation. Ganache defaults to a fixed 90,000 gas otherwise.
-      if(method==="eth_sendTransaction")params[0].gas=await chain.request({method:"eth_estimateGas",params});
+      // The page caps testnet fees and leaves a gas margin.
+      if(method==="eth_sendTransaction")assert.ok(BigInt(params[0].gas)*BigInt(params[0].maxFeePerGas)<=10000000000000000n);
       return chain.request({method,params});
     }};
     await vm.runInNewContext(fs.readFileSync('sepolia/wallet.js','utf8'),{

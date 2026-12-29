@@ -99,7 +99,19 @@
    }
    const tx={from:account,value:'0x0',...dataFor(id)};
    const gas=BigInt(await rpc('eth_estimateGas',tx));
-   must(gas<1500000n,'Расход газа выше ожидаемого.');
+   const ceiling={c:3000000n,w:600000n,t:8500000n}[id];
+   must(gas>0n && gas<=ceiling,'Оценка '+gas+' gas выходит за пределы проверки '+ceiling+'.');
+   const limit=(gas*115n+99n)/100n;
+   const block=await rpc('eth_getBlockByNumber','latest',false);
+   const tip=500000000n;
+   const price=BigInt(block.baseFeePerGas)*2n+tip;
+   const worst=limit*price;
+   must(worst<=10000000000000000n && worst<=BigInt(await rpc('eth_getBalance',account,'latest')),
+     'Максимальная комиссия '+ethers.formatEther(worst)+' Sepolia ETH. Проверьте баланс и цену газа.');
+   tx.gas=ethers.toQuantity(limit);
+   tx.maxFeePerGas=ethers.toQuantity(price);
+   tx.maxPriorityFeePerGas=ethers.toQuantity(tip);
+   $(id).textContent='Оценка '+gas+' gas · лимит '+limit+' · верхняя граница комиссии '+ethers.formatEther(worst)+' Sepolia ETH';
    await guard();state('Проверьте сеть, аккаунт и комиссию в MetaMask.');
    const hash=await rpc('eth_sendTransaction',{...tx,chainId:'0xaa36a7'});
    must(ethers.isHexString(hash,32),'Не получен хеш.');
