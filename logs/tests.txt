@@ -1,0 +1,21 @@
+
+> aitu-solidity-lab@1.0.0 test
+> hardhat test
+
+
+  AITU lab
+    ✔ persists a greeting, logs the writer and rejects empty input
+    ✔ distinguishes a copy from an alias and exposes only the intended ABI
+    ✔ keeps the same slot positions for different constructor arguments
+    ✔ naive appends empty, nonempty and boundary data
+    ✔ cached appends empty, nonempty and boundary data
+    ✔ packed appends empty, nonempty and boundary data
+    ✔ conserves 1,000 units through three transfers and a self-transfer
+    ✔ rejects invalid recipients and overspending
+    ✔ supports approval and prevents overspending an allowance
+    ✔ restores allowance on failed debit and emits a zero-value transfer
+    ✔ compares the same first transfer with the reference library
+
+
+  11 passing (1s)
+

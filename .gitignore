@@ -10,5 +10,7 @@ hardhat-gas.txt
 evidence/
 *.pdf
 *.zip
-logs/
+logs/private/
 verification/local*
+Sepolia-evidence*.json
+*.local.json

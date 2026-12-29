@@ -1,0 +1,29 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "contracts/Lab.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.26;\n\n/// @notice Teaching contract. Anyone may replace the greeting.\ncontract HelloWorld {\n    string public message = \"Hello, AITU\";\n    event Changed(address indexed writer, string text);\n\n    function setMessage(string calldata text) external {\n        require(bytes(text).length > 0, \"Empty\");\n        _store(text);\n        emit Changed(msg.sender, text);\n    }\n\n    function _store(string calldata text) private {\n        message = text;\n    }\n}\n\ncontract StateLab {\n    struct Pair { uint128 x; uint128 y; }\n    Pair public pair;\n    event Observed(uint128 localX, uint128 storedX);\n\n    constructor(uint128 x, uint128 y) {\n        pair = Pair(x, y);\n        emit Observed(x, x);\n    }\n\n    function copyOnly(uint128 v) external {\n        Pair memory temp = pair;\n        temp.x = v;\n        emit Observed(temp.x, pair.x);\n    }\n\n    function byReference(uint128 v) external {\n        Pair storage ref = pair;\n        ref.x = v;\n        emit Observed(ref.x, pair.x);\n    }\n\n    function pub() public pure returns (uint256) { return 1; }\n    function ext() external pure returns (uint256) { return 2; }\n    function inside() internal pure returns (uint256) { return 4; }\n    function hidden() private pure returns (uint256) { return 8; }\n\n    function probe() external view returns (uint256) {\n        return pub() + this.ext() + inside() + hidden();\n    }\n}\n\ncontract ArrayLab {\n    uint256[] public values;\n    event Batch(uint256 count);\n\n    function length() external view returns (uint256) { return values.length; }\n\n    function naive(uint256[] memory data) external {\n        for (uint256 i; i < data.length; i++) values.push(data[i]);\n        emit Batch(data.length);\n    }\n\n    function cached(uint256[] calldata data) external {\n        uint256 n = data.length;\n        for (uint256 i; i < n;) {\n            values.push(data[i]);\n            unchecked { ++i; }\n        }\n        emit Batch(n);\n    }\n\n    function packed(uint256[] calldata data) external {\n        uint256 n = data.length;\n        uint256 start = values.length;\n        uint256 end = start + n; // checked before reserving the range\n        if (n != 0) {\n            assembly (\"memory-safe\") {\n                mstore(0, values.slot)\n                let base := keccak256(0, 32)\n                sstore(values.slot, end)\n                for { let i := 0 } lt(i, n) { i := add(i, 1) } {\n                    sstore(add(base, add(start, i)), calldataload(add(data.offset, mul(32, i))))\n                }\n            }\n        }\n        emit Batch(n);\n    }\n}\n\ncontract CampusToken {\n    string public constant name = \"Campus Credit\";\n    string public constant symbol = \"CAMP\";\n    uint8 public constant decimals = 0;\n    uint256 public immutable totalSupply;\n    mapping(address => uint256) public balanceOf;\n    mapping(address => mapping(address => uint256)) public allowance;\n\n    event Transfer(address indexed from, address indexed to, uint256 value);\n    event Approval(address indexed owner, address indexed spender, uint256 value);\n    error ZeroAddress();\n    error InsufficientBalance();\n    error InsufficientAllowance();\n\n    constructor() {\n        totalSupply = 1000;\n        balanceOf[msg.sender] = totalSupply;\n        emit Transfer(address(0), msg.sender, totalSupply);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        _move(msg.sender, to, amount);\n        return true;\n    }\n\n    function approve(address spender, uint256 amount) external returns (bool) {\n        if (spender == address(0)) revert ZeroAddress();\n        allowance[msg.sender][spender] = amount;\n        emit Approval(msg.sender, spender, amount);\n        return true;\n    }\n\n    function transferFrom(address from, address to, uint256 amount) external returns (bool) {\n        uint256 limit = allowance[from][msg.sender];\n        if (limit < amount) revert InsufficientAllowance();\n        allowance[from][msg.sender] = limit - amount;\n        emit Approval(from, msg.sender, limit - amount);\n        _move(from, to, amount);\n        return true;\n    }\n\n    function _move(address from, address to, uint256 amount) private {\n        if (from == address(0) || to == address(0)) revert ZeroAddress();\n        if (balanceOf[from] < amount) revert InsufficientBalance();\n        balanceOf[from] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(from, to, amount);\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": false,
+      "runs": 200
+    },
+    "evmVersion": "shanghai",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode",
+          "evm.methodIdentifiers",
+          "metadata"
+        ],
+        "": [
+          "ast"
+        ]
+      }
+    }
+  }
+}
